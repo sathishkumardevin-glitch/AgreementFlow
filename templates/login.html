@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Login — AgreementFlow{% endblock %}
+{% block content %}
+<div class="login-wrap">
+  <div class="login-card">
+    <h1>📄 AgreementFlow</h1>
+    <p class="subtitle">Collaborative contract lifecycle management</p>
+    <p class="muted">Select a user to sign in as (demo SSO — in production this would be your company login).</p>
+    <form method="post">
+      <div class="user-grid">
+        {% for u in users %}
+        <label class="user-option">
+          <input type="radio" name="user_id" value="{{ u['id'] }}" required>
+          <div class="user-card">
+            <div class="user-name">{{ u['name'] }}</div>
+            <div class="role-tag role-{{ u['role'] }}">{{ u['role'] }}</div>
+            <div class="user-email">{{ u['email'] }}</div>
+          </div>
+        </label>
+        {% endfor %}
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

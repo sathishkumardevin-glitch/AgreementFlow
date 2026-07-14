@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}New Draft — AgreementFlow{% endblock %}
+{% block content %}
+<h1>Create New Contract Draft</h1>
+<p class="muted">Only the <span class="role-tag role-junior">junior</span> role can create a draft from the master template (Stage 1).</p>
+
+{% if current_user['role'] != 'junior' %}
+  <div class="flash flash-error">You are logged in as {{ current_user['role'] }}. Switch to a Junior account to create a draft.</div>
+{% endif %}
+
+<form method="post" class="card-form">
+  <label>Contract Title
+    <input type="text" name="title" required placeholder="e.g. Master Services Agreement — Northwind Traders">
+  </label>
+  <label>Client Name
+    <input type="text" name="client_name" required placeholder="e.g. Northwind Traders Inc.">
+  </label>
+  <label>Contract Body
+    <textarea name="contract_body" rows="10" required placeholder="Paste or write the initial contract terms here. Separate paragraphs with a blank line."></textarea>
+  </label>
+  <button type="submit" class="btn btn-primary" {% if current_user['role'] != 'junior' %}disabled{% endif %}>
+    Create Draft (.docx)
+  </button>
+</form>
+{% endblock %}

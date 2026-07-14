@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — AgreementFlow{% endblock %}
+{% block content %}
+
+<h1>Dashboard</h1>
+<p class="muted">Signed in as <strong>{{ current_user['name'] }}</strong>
+  (<span class="role-tag role-{{ current_user['role'] }}">{{ current_user['role'] }}</span>).
+  Your dashboard only shows actions valid for your role at each document's current stage.</p>
+
+<section>
+  <h2>My Queue <span class="muted">— awaiting your action</span></h2>
+  {% if my_queue %}
+  <table class="doc-table">
+    <thead><tr><th>Title</th><th>Client</th><th>Stage</th><th>Status</th><th>Updated</th><th></th></tr></thead>
+    <tbody>
+      {% for d in my_queue %}
+      <tr class="highlight-row">
+        <td>{{ d['title'] }}</td>
+        <td>{{ d['client_name'] }}</td>
+        <td><span class="stage-pill stage-{{ d['stage'] }}">{{ d['stage'] }}. {{ STAGE_LABEL[d['stage']] }}</span></td>
+        <td><span class="status-pill status-{{ d['status'] }}">{{ d['status'] }}</span></td>
+        <td>{{ d['updated_at'] }}</td>
+        <td><a class="btn btn-sm" href="{{ url_for('view_document', doc_id=d['id']) }}">Open →</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">Nothing needs your attention right now.</p>
+  {% endif %}
+</section>
+
+<section>
+  <h2>All Documents</h2>
+  {% if docs %}
+  <table class="doc-table">
+    <thead><tr><th>Title</th><th>Client</th><th>Cycle</th><th>Stage</th><th>Status</th><th>Updated</th><th></th></tr></thead>
+    <tbody>
+      {% for d in docs %}
+      <tr>
+        <td>{{ d['title'] }}</td>
+        <td>{{ d['client_name'] }}</td>
+        <td>{{ d['cycle'] }}</td>
+        <td><span class="stage-pill stage-{{ d['stage'] }}">{{ d['stage'] }}. {{ STAGE_LABEL[d['stage']] }}</span></td>
+        <td><span class="status-pill status-{{ d['status'] }}">{{ d['status'] }}</span></td>
+        <td>{{ d['updated_at'] }}</td>
+        <td><a class="btn btn-sm" href="{{ url_for('view_document', doc_id=d['id']) }}">Open →</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No contracts yet. <a href="{{ url_for('new_document') }}">Create the first draft</a> (as Junior).</p>
+  {% endif %}
+</section>
+
+{% endblock %}

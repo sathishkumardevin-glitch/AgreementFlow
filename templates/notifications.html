@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Notifications — AgreementFlow{% endblock %}
+{% block content %}
+<h1>Notifications</h1>
+{% if notes %}
+<ul class="notif-list">
+  {% for n in notes %}
+  <li class="{{ 'unread' if not n['is_read'] else '' }}">
+    <a href="{{ url_for('view_document', doc_id=n['document_id']) }}">{{ n['message'] }}</a>
+    <span class="muted">{{ n['created_at'] }}</span>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="empty">No notifications yet. You'll be alerted here (and, in production, by email) whenever a document reaches your stage.</p>
+{% endif %}
+{% endblock %}

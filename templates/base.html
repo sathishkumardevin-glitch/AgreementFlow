@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}AgreementFlow{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  {% if current_user %}
+  <nav class="navbar">
+    <a class="brand" href="{{ url_for('dashboard') }}">📄 AgreementFlow</a>
+    <div class="nav-right">
+      <a href="{{ url_for('new_document') }}">+ New Draft</a>
+      <a href="{{ url_for('notifications') }}">
+        Notifications
+        {% if unread_count %}<span class="badge">{{ unread_count }}</span>{% endif %}
+      </a>
+      <span class="who">{{ current_user['name'] }} · <span class="role-tag role-{{ current_user['role'] }}">{{ current_user['role'] }}</span></span>
+      <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+  </nav>
+  {% endif %}
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

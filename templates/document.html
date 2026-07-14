@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}{{ doc['title'] }} — AgreementFlow{% endblock %}
+{% block content %}
+
+<div class="doc-header">
+  <div>
+    <h1>{{ doc['title'] }}</h1>
+    <p class="muted">Client: <strong>{{ doc['client_name'] }}</strong> · Revision cycle {{ doc['cycle'] }}</p>
+  </div>
+  <div class="doc-header-badges">
+    <span class="stage-pill stage-{{ doc['stage'] }}">Stage {{ doc['stage'] }} — {{ STAGE_LABEL[doc['stage']] }}</span>
+    <span class="status-pill status-{{ doc['status'] }}">{{ doc['status'] }}</span>
+  </div>
+</div>
+
+<div class="pipeline-track">
+  {% for s in range(1,6) %}
+    <div class="track-step {% if s < doc['stage'] %}done{% elif s == doc['stage'] %}active{% endif %}">
+      <div class="dot">{{ s }}</div>
+      <div class="label">{{ STAGE_LABEL[s] }}</div>
+    </div>
+    {% if s < 5 %}<div class="track-line {% if s < doc['stage'] %}done{% endif %}"></div>{% endif %}
+  {% endfor %}
+</div>
+
+<a class="btn btn-sm" href="{{ url_for('download_version', doc_id=doc['id'], which='current') }}">⬇ Download current .docx</a>
+
+<div class="grid-2">
+  <div>
+    <section class="card">
+      <h2>Document Preview</h2>
+      <pre class="doc-preview">{{ preview }}</pre>
+    </section>
+
+    {% if comments %}
+    <section class="card">
+      <h2>Client Comments / Revision Briefs</h2>
+      {% for cycle in comments|map(attribute='cycle')|unique|list %}
+        <h3>Cycle {{ cycle }}</h3>
+        <ul class="comment-list">
+          {% for c in comments if c['cycle'] == cycle %}
+          <li><strong>{{ c['author'] }}:</strong> {{ c['content'] }}</li>
+          {% endfor %}
+        </ul>
+      {% endfor %}
+    </section>
+    {% endif %}
+  </div>
+
+  <div>
+    <section class="card action-card">
+      <h2>Actions</h2>
+      {% if not can_act %}
+        <p class="empty">
+          {% if doc['status'] == 'approved' %}
+            ✅ This contract has been accepted by the client. No further action needed.
+          {% else %}
+            This document is currently awaiting the <strong>{{ role_for_stage }}</strong> role.
+            You are signed in as <strong>{{ current_user['role'] }}</strong>, so no actions are available to you right now.
+          {% endif %}
+        </p>
+      {% else %}
+
+        {% if doc['stage'] == 1 %}
+        <form method="post" action="{{ url_for('junior_submit', doc_id=doc['id']) }}">
+          <label>Edit notes / changes made (optional)
+            <textarea name="edit_text" rows="4" placeholder="Describe edits made to address the revision brief..."></textarea>
+          </label>
+          <button class="btn btn-primary" type="submit">Submit to Senior →</button>
+        </form>
+
+        {% elif doc['stage'] == 2 %}
+        <form method="post" action="{{ url_for('senior_edit', doc_id=doc['id']) }}">
+          <label>Review edits / notes (optional)
+            <textarea name="edit_text" rows="4" placeholder="Add edits or review comments..."></textarea>
+          </label>
+          <button class="btn btn-primary" type="submit">Approve → Manager</button>
+        </form>
+
+        {% elif doc['stage'] == 3 %}
+        <form method="post" action="{{ url_for('manager_approve', doc_id=doc['id']) }}">
+          <label>Final review notes (optional)
+            <textarea name="edit_text" rows="4" placeholder="Final internal review comments..."></textarea>
+          </label>
+          <button class="btn btn-primary" type="submit">Approve → Founder</button>
+        </form>
+
+        {% elif doc['stage'] == 4 %}
+        <form method="post" action="{{ url_for('founder_send', doc_id=doc['id']) }}">
+          <label>Sign-off notes (optional)
+            <textarea name="edit_text" rows="4" placeholder="Final sign-off remarks..."></textarea>
+          </label>
+          <button class="btn btn-primary" type="submit">Sign Off &amp; Send to Client →</button>
+        </form>
+
+        {% elif doc['stage'] == 5 %}
+        <form method="post" action="{{ url_for('client_accept', doc_id=doc['id']) }}" class="inline-form">
+          <button class="btn btn-success" type="submit">✅ Accept Contract</button>
+        </form>
+        <hr>
+        <form method="post" action="{{ url_for('client_request_changes', doc_id=doc['id']) }}">
+          <label>Request Changes — one comment per line
+            <textarea name="comments" rows="4" placeholder="e.g. Please extend payment terms to Net 45&#10;Clause 4.2 needs a liability cap"></textarea>
+          </label>
+          <button class="btn btn-warning" type="submit">↩ Request Changes</button>
+        </form>
+        {% endif %}
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <h2>Revision History (versions)</h2>
+      <table class="mini-table">
+        <thead><tr><th>v</th><th>Editor</th><th>Stage at edit</th><th>Notes</th><th></th></tr></thead>
+        <tbody>
+          {% for v in versions %}
+          <tr>
+            <td>{{ v['version_number'] }}</td>
+            <td>{{ v['editor_name'] }}</td>
+            <td>{{ v['stage_at_edit'] }}</td>
+            <td>{{ v['notes'] }}</td>
+            <td><a href="{{ url_for('download_version', doc_id=doc['id'], which=v['version_number']|string) }}">⬇</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Immutable Audit Log</h2>
+      <table class="mini-table">
+        <thead><tr><th>When</th><th>Who</th><th>Role</th><th>Action</th></tr></thead>
+        <tbody>
+          {% for a in audit %}
+          <tr>
+            <td>{{ a['timestamp'] }}</td>
+            <td>{{ a['user_name'] }}</td>
+            <td><span class="role-tag role-{{ a['role'] }}">{{ a['role'] }}</span></td>
+            <td>{{ a['action'] }}<br><span class="muted">{{ a['details'] }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  </div>
+</div>
+
+{% endblock %}
